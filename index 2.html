@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>החידון של רואי</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#0B0E17;--bg2:#161B2B;--ink:#F2F4FA;--muted:#8B93AD;--a:#FF5C5C;--b:#FFC145;--c:#2EC4B6;--d:#9B5DE5;--e:#4CC9F0;--card:#1E2438;--card-ink:#F2F4FA}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0B0E17!important;color:var(--ink);font-family:Rubik,system-ui,sans-serif;min-height:100%}
+.bgfix{position:fixed;inset:0;background:#0B0E17;z-index:-1}
+body{padding:0 0 40px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px}
+h1{font-weight:900;font-size:34px;margin:0 0 6px;color:#E6E9F3}
+h2{font-weight:700;font-size:22px;margin:0 0 12px;color:#D5DAE8}
+p{line-height:1.5}.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--b);color:#14213D;transition:transform .08s}
+.btn.ghost{color:#F2F4FA}
+.btn:active{transform:scale(.97)}.btn.ghost{background:transparent;color:var(--ink);border:2px solid #2A3350}
+.btn.full{width:100%}.btn.small{padding:8px 12px;font-size:14px;border-radius:10px}.btn.big{font-size:22px;padding:18px 28px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tile:focus-visible,input:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+input{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:2px solid #2A3350;background:var(--bg2);color:var(--ink)}
+input::placeholder{color:#6B789B}
+.card{background:var(--bg2);border-radius:18px;padding:18px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spacer{flex:1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;border:0;border-radius:18px;min-height:110px;padding:16px;color:#fff;font:inherit;font-weight:700;font-size:18px;text-align:right;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;transition:transform .1s,opacity .2s}
+.tile:active{transform:scale(.97)}.tile .shape{font-size:34px;line-height:1}
+.tile[data-i="0"]{background:var(--a)}.tile[data-i="1"]{background:var(--b);color:#14213D}
+.tile[data-i="2"]{background:var(--c);color:#14213D}.tile[data-i="3"]{background:var(--d)}.tile[data-i="4"]{background:var(--e);color:#14213D;grid-column:1/-1;min-height:70px}
+.tile.dim{opacity:.25}.tile.right{box-shadow:0 0 0 4px #F2F4FA inset,0 0 24px rgba(255,193,69,.5)}.tile.mine::after{content:'✓ הבחירה שלך';position:absolute;top:10px;left:12px;font-size:12px;font-weight:500;opacity:.9}
+.timer{height:10px;background:#2A3350;border-radius:99px;overflow:hidden;margin:12px 0}
+.timer i{display:block;height:100%;background:var(--b);width:100%}
+.qhead{display:flex;justify-content:space-between;font-weight:500;color:var(--muted);font-size:14px;margin-bottom:8px}
+.question{font-size:26px;font-weight:700;background:var(--card);color:var(--card-ink);border-radius:18px;padding:22px 18px;margin:8px 0 16px;min-height:96px;display:flex;align-items:center}
+.feedback{text-align:center;padding:30px 10px;border-radius:18px;font-size:26px;font-weight:900;margin-top:14px}
+.feedback.ok{background:var(--c);color:#14213D}.feedback.bad{background:var(--a)}.feedback.wait{background:var(--bg2);font-size:20px;font-weight:500}
+.feedback small{display:block;font-size:16px;font-weight:500;margin-top:8px}
+.score{font-size:64px;font-weight:900;text-align:center;line-height:1}
+.stat{display:flex;gap:10px}.stat .card{flex:1;text-align:center;margin:0}.stat b{display:block;font-size:34px;font-weight:900}
+.lb{list-style:none;margin:0;padding:0}.lb li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #252C44}
+.lb .rank{width:30px;height:30px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.lb li:nth-child(1) .rank{background:var(--b);color:#14213D}.lb li:nth-child(2) .rank{background:#C9CDD8;color:#14213D}.lb li:nth-child(3) .rank{background:#C98A5A;color:#14213D}
+.lb .name{flex:1;font-weight:500}.lb .prog{font-size:13px;color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bar{display:flex;align-items:center;gap:8px;font-size:15px}.bar .lbl{width:24px;text-align:center;font-weight:700}
+.bar .trk{flex:1;height:18px;background:var(--bg);border-radius:99px;overflow:hidden}.bar .trk i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.bar .n{width:34px;text-align:left}
+.qedit{background:var(--bg);border-radius:14px;padding:12px;margin-bottom:10px}
+.qedit .opt{display:flex;gap:8px;align-items:center;margin-top:6px}.qedit .opt input[type=radio]{width:auto;accent-color:var(--b)}
+.qedit .opt input[type=text]{padding:8px 10px;font-size:15px}
+#qr{display:flex;justify-content:center;padding:14px;background:#fff;border-radius:16px;width:fit-content;margin:12px auto}
+.names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:40px}
+.names span{background:var(--bg);border-radius:99px;padding:6px 14px;font-weight:500;animation:pop .3s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.mute{position:fixed;bottom:16px;left:16px;width:48px;height:48px;border-radius:50%;background:var(--bg2);border:2px solid #2A3350;color:var(--ink);font-size:20px;cursor:pointer;z-index:5}
+.tag{font-size:12px;font-weight:700;letter-spacing:1px;color:#FFC145}
+.err{background:#4A1F2E;color:#FFB3C1;padding:10px 14px;border-radius:12px;font-size:14px;margin:10px 0}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:20px 0}
+.podium div{flex:1;max-width:150px;background:var(--bg2);border-radius:14px 14px 0 0;text-align:center;padding:12px 6px;display:flex;flex-direction:column;justify-content:flex-end}
+.podium .p1{height:170px;background:var(--b);color:#14213D}.podium .p2{height:130px;background:#C9CDD8;color:#14213D}.podium .p3{height:100px;background:#C98A5A;color:#14213D}
+.podium b{font-size:20px;display:block;word-break:break-word}.podium small{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bgfix"></div>
+<button class="mute" id="muteBtn" aria-label="מוזיקה">🔇</button>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ===================== storage ===================== */
+const DB='https://roi-birthday-default-rtdb.europe-west1.firebasedatabase.app/quiz';
+const KEY_CFG='quiz:config', KEY_ST='quiz:state', PREF='quiz:result:';
+const kpath=k=>k===KEY_CFG?'config':k===KEY_ST?'state':k.startsWith(PREF)?'results/'+k.slice(PREF.length):k.replace(/:/g,'/');
+const kurl=(k,q='')=>`${DB}/${kpath(k)}.json${q}`;
+async function sget(k){ try{ const r=await fetch(kurl(k),{cache:'no-store'}); if(!r.ok) return null; return await r.json(); }catch(e){ return null; } }
+async function sset(k,v){ try{ const r=await fetch(kurl(k),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}); return r.ok; }catch(e){ console.error(e); return false; } }
+async function sdel(k){ try{ await fetch(kurl(k),{method:'DELETE'}); }catch(e){} }
+async function slist(p){ try{ const r=await fetch(`${DB}/results.json?shallow=true`,{cache:'no-store'}); const j=await r.json(); return j?Object.keys(j).map(id=>PREF+id):[]; }catch(e){ return []; } }
+const defaultQuestions=[{"q": "באיזה כלי ניגן רואי כשהיה קטן?", "opts": ["מפוחית", "חליל", "חצוצרה", "פסנתר"], "correct": 0, "emoji": ["🎹", "🪈", "🎺", "🎹"]}, {"q": "מה רואי רצה להיות כשיהיה גדול?", "opts": ["חייל", "חיילת", "טייס", "טייסת"], "correct": 0, "emoji": ["🪖", "👩‍✈️", "✈️", "👩‍✈️"]}, {"q": "איזה צבע (ורק אותו) היה רואי מוכן ללבוש בילדותו?", "opts": ["חום", "ורוד", "ירוק", "כחול"], "correct": 2, "emoji": ["🟤", "🩷", "💚", "💙"]}, {"q": "מה קרה בדירה של דביר ושלו בקריית שלום (רחוב זולצר)?", "opts": ["נשרפה לגמרי", "התפוצץ צינור וכל הדירה הוצפה", "מכת ג'וקים שנאלצו לפנות בגללה", "משטרה הוזמנה אחרי שמישהו נדקר"], "correct": 0, "emoji": ["🔥", "💧", "🪳", "🚔"]}, {"q": "איזה אתר מורשת הקים רואי בחנוכה 2020?", "opts": ["מורשת המכבים", "הכותל הדרומי", "סיום הכיבוש", "הלכני הרגל"], "correct": 1, "emoji": ["🕎", "🧱", "🕊️", "🚶"]}, {"q": "איזה טיפול אסתטי רואי עושה פעמיים בשנה?", "opts": ["מניקור", "פדיקור", "הסרת שיער", "השתלת שיער"], "correct": 1, "emoji": ["💅", "🦶", "🪒", "💇"]}, {"q": "לאיזה גמר בתחרות חשובה הגיע רואי?", "opts": ["הליכה תל אביבית", "בניית ארמונות בחול", "העוגה התל אביבית", "אלוף הגשת התביעות הקטנות"], "correct": 2, "emoji": ["🚶", "🏰", "🎂", "⚖️"]}, {"q": "על איזה ירק רואי כתב בלוג?", "opts": ["מלפפון חמוץ", "לימון כבוש", "חציל", "עגבניה"], "correct": 2, "emoji": ["🥒", "🍋", "🍆", "🍅"]}, {"q": "כמה כובעים יש לרואי?", "opts": ["1", "2", "3", "אינסוף"], "correct": 3, "emoji": ["🧢", "🎩", "👒", "♾️"]}, {"q": "איך רואי כותב את השם שלו באנגלית?", "opts": ["Roee", "Roe", "Roey", "Roi"], "correct": 3, "emoji": ["✍️", "📝", "🔤", "✅"]}, {"q": "איזה מאמר תרגם רואי?", "opts": ["מאמר על החינוך האנתרופוסופי", "מאמר של הרצל על אופניים", "מאמר של מרי וולסטונקראפט על זכויות נשים", "מאמר של טראמפ על קפיטליזם"], "correct": 1, "emoji": ["🌱", "🚲", "♀️", "💰"]}, {"q": "מתי ואיפה רואי אוהב לעשות מתיחות בוקר?", "opts": ["בחורשת בורמה אחרי ההורדה של הבנות", "בלילה אחרי ההרדמות", "בים לפנות בוקר", "במרפסת בשעות הצהריים"], "correct": 0, "emoji": ["🌳", "🌙", "🌊", "🌇"]}, {"q": "באיזו מהמדינות הבאות במערב אפריקה רואי לא היה?", "opts": ["בורקינה פאסו", "ניז'ר", "מאלי", "גאנה"], "correct": 1, "emoji": ["🇧🇫", "🇳🇪", "🇲🇱", "🇬🇭"]}, {"q": "מה היה החפץ הארוך מאוד שהיה תלוי שנים בסלון של רואי בקריית שלום?", "opts": ["דגל גאנה", "פסל חד קרן", "מלפפון שעושה יודל", "חרב מבמבוק"], "correct": 0, "emoji": ["🇬🇭", "🦄", "🥒", "🗡️"]}, {"q": "לאיזה מגזין היה לרואי מנוי בילדותו?", "opts": ["ראש אחד", "עיתון חי", "מעריב לנוער", "ביטאון חיל האוויר"], "correct": 3, "emoji": ["🧠", "📰", "📓", "✈️"]}, {"q": "איזו אות רואי גנב מהיישוב רמת טראמפ?", "opts": ["T", "R", "U", "M"], "correct": 0, "emoji": ["🇹", "🇷", "🇺", "🇲"]}, {"q": "איפה רואי עובד בימים אלה?", "opts": ["עיר סגולה", "עיר ירוקה", "עיר ורודה", "לא עובד ובחיים לא יעבוד"], "correct": 0, "emoji": ["💜", "💚", "💗", "🛋️"]}, {"q": "איפה היה הדייט הראשון של רואי ואפי?", "opts": ["תחנה מרכזית", "אה לה רמפה", "בכנסייה הרוסית", "במצוקי דרגות"], "correct": 1, "emoji": ["🚌", "🍸", "⛪", "🏔️"]}, {"q": "באיזו מהפעילויות הבאות רואי לא השתתף?", "opts": ["רקמה על תיונים", "משהו עם סחלבים", "ציור בטושים", "ציאנוטייפ", "השתתף בכולן"], "correct": 4, "emoji": ["🧵", "🌸", "🖍️", "🔵", "🌟"]}, {"q": "באיזו מהקבוצות הבאות רואי לא צפה כקהל במגרש?", "opts": ["ורוצלאב צ'נסטוחובה", "אורתודוקסים יפו", "שועלות שפירא", "ריאל מדריד"], "correct": 3, "emoji": ["🇵🇱", "🙏", "🦊", "⚽"]}, {"q": "איזה שיר ניגן אחרי החופה במסיבת האהבה של רואי ואפי?", "opts": ["ערב של שושנים (הפרברים)", "כמו בריו (אגם בוחבוט)", "All you need is love (הביטלס)", "תל עץ תמר (קרולינה)"], "correct": 1, "emoji": ["🌹", "🎵", "🎸", "🌴"]}, {"q": "מה הייתה האחריות של רואי בגן בלוט?", "opts": ["אחראי תיק עזרה ראשונה", "אחראי ציוד", "אחראי צילום", "אחראי נייר טואלט"], "correct": 0, "emoji": ["🩹", "🎒", "📷", "🧻"]}, {"q": "לאיזו סדנה רואי לא הלך עם גילי?", "opts": ["סדנת תסרוקות", "סדנת הכנת נרות", "סדנת הכנת עטאייף ופטאייר", "סדנת הכנת זרים"], "correct": 3, "emoji": ["💇", "🕯️", "🥟", "💐"]}, {"q": "איך רואי קורא לרונה?", "opts": ["שוקי", "דור דור", "שומן", "רמז"], "correct": 0, "emoji": ["🐿️", "🎶", "🧈", "🔍"]}];
+const S={cfg:null,st:null,pid:null,name:'',myAns:{},score:0,poll:null,tick:null,lastPhaseKey:'',hostResults:[]};
+async function loadCfg(){ const c=await sget(KEY_CFG); if(c&&c.questions) c.questions.forEach(q=>{ if(!q.emoji){ const d=defaultQuestions.find(x=>x.q===q.q); if(d) q.emoji=d.emoji; } }); S.cfg=c||{title:'החידון של רואי',questions:defaultQuestions,secs:20,pin:'2304',url:'https://roi-quiz.tiiny.site',updatedAt:Date.now(),saved:true}; return S.cfg; }
+async function loadState(){ S.st=await sget(KEY_ST)||{phase:'lobby',qi:0,startedAt:0}; return S.st; }
+async function loadResults(){ try{ const r=await fetch(`${DB}/results.json`,{cache:'no-store'}); const j=await r.json(); return j?Object.values(j):[]; }catch(e){ return []; } }
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shapes=['▲','◆','●','■','★'], cols=['var(--a)','var(--b)','var(--c)','var(--d)','var(--e)'];
+const secsLeft=()=>Math.max(0,S.cfg.secs-(Date.now()-S.st.startedAt)/1000);
+
+/* ===================== music ===================== */
+const M={ctx:null,on:false,timer:null,step:0};
+const N={A2:110,C3:130.81,D3:146.83,E3:164.81,G3:196,A3:220,C4:261.63,E4:329.63,G4:392};
+const bass=['A2','A2','C3','C3','D3','D3','G3','E3'], lead=['A3','C4',null,'E4','D3',null,'G4','E4'];
+function beep(f,t,d,type,g0){const o=M.ctx.createOscillator(),g=M.ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(g0,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(M.ctx.destination);o.start(t);o.stop(t+d+.02);}
+function kick(t){const o=M.ctx.createOscillator(),g=M.ctx.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(M.ctx.destination);o.start(t);o.stop(t+.25);}
+function mtick(){const t=M.ctx.currentTime+.05,i=M.step%8;if(i%2===0)kick(t);beep(N[bass[i]],t,.22,'sawtooth',.08);if(lead[i])beep(N[lead[i]],t,.18,'square',.05);if(i%2===1)beep(6000,t,.04,'triangle',.03);M.step++;}
+function musicToggle(){if(!M.ctx)M.ctx=new(window.AudioContext||window.webkitAudioContext)();M.on=!M.on;document.getElementById('muteBtn').textContent=M.on?'🔊':'🔇';if(M.on){M.ctx.resume();mtick();M.timer=setInterval(mtick,240);}else clearInterval(M.timer);}
+document.getElementById('muteBtn').onclick=musicToggle;
+
+/* ===================== participant ===================== */
+function landing(){
+  clearInterval(S.poll);
+  app.innerHTML=`
+    <div style="padding:40px 0 20px;text-align:center"><div class="tag">חידון חי</div><h1 style="font-size:40px">${esc(S.cfg.title)}</h1><p class="muted">${S.cfg.questions.length} שאלות · ${S.cfg.secs} שניות לשאלה</p></div>
+    <div class="card"><label class="muted" style="display:block;margin-bottom:8px">איך קוראים לך?</label>
+      <input id="nameIn" maxlength="24" placeholder="השם שיופיע על המסך" autocomplete="off">
+      <button class="btn full" style="margin-top:12px" id="joinBtn">הצטרפות למשחק</button></div>
+    <p style="text-align:center"><button class="btn ghost small" id="hostLink">כניסת מנחה</button></p>`;
+  const join=async()=>{ const n=document.getElementById('nameIn').value.trim(); if(!n) return document.getElementById('nameIn').focus();
+    await loadCfg(); S.name=n; S.pid='p_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); S.myAns={}; S.score=0;
+    await saveMe(); try{ if(!M.on) musicToggle(); }catch(e){}
+    S.lastPhaseKey=''; playerLoop(); S.poll=setInterval(playerLoop,1500); };
+  document.getElementById('joinBtn').onclick=join; document.getElementById('nameIn').onkeydown=e=>{ if(e.key==='Enter') join(); };
+  document.getElementById('hostLink').onclick=hostLogin;
+}
+async function saveMe(){ await sset(PREF+S.pid,{pid:S.pid,name:S.name,score:S.score,answers:S.myAns,ts:Date.now()}); }
+async function playerLoop(){
+  await loadState();
+  const key=S.st.phase+':'+S.st.qi+':'+S.st.startedAt;
+  if(key===S.lastPhaseKey) return; S.lastPhaseKey=key;
+  if(S.st.phase==='lobby') return pLobby();
+  if(S.st.phase==='question') return pQuestion();
+  if(S.st.phase==='reveal') return pReveal();
+  if(S.st.phase==='end') return pEnd();
+}
+function pLobby(){ app.innerHTML=`<div style="padding:60px 0;text-align:center"><div class="tag">נכנסת למשחק</div><h1 style="font-size:40px">${esc(S.name)}</h1><p class="muted">השם שלך על המסך. מחכים שהמנחה יתחיל…</p></div>`; }
+function pQuestion(){
+  const q=S.cfg.questions[S.st.qi]; if(!q) return;
+  if(S.myAns[S.st.qi]) return pWait();
+  app.innerHTML=`<div class="qhead"><span>שאלה ${S.st.qi+1} מתוך ${S.cfg.questions.length}</span><span>${S.score} נק׳</span></div>
+    <div class="timer"><i id="tbar"></i></div><div class="question">${esc(q.q)}</div>
+    <div class="tiles">${q.opts.map((o,i)=>`<button class="tile" data-i="${i}"><span class="shape">${q.emoji&&q.emoji[i]?q.emoji[i]:shapes[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+  runTimer(()=>{ if(!S.myAns[S.st.qi]) answer(-1); });
+  app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+function runTimer(onEnd){
+  clearInterval(S.tick);
+  const bar=document.getElementById('tbar'); const upd=()=>{ const l=secsLeft(); if(bar) bar.style.width=(100*l/S.cfg.secs)+'%'; const c=document.getElementById('clock'); if(c) c.textContent=Math.ceil(l); if(l<=0){ clearInterval(S.tick); onEnd&&onEnd(); } };
+  upd(); S.tick=setInterval(upd,250);
+}
+async function answer(i){
+  clearInterval(S.tick);
+  const q=S.cfg.questions[S.st.qi], el=(Date.now()-S.st.startedAt)/1000, ok=i===q.correct;
+  const pts=ok?Math.round(500+500*Math.max(0,1-el/S.cfg.secs)):0;
+  S.score+=pts; S.myAns[S.st.qi]={a:i,ok,pts,ms:Math.round(el*1000)};
+  app.querySelectorAll('.tile').forEach(b=>{ b.disabled=true; if(+b.dataset.i!==i) b.classList.add('dim'); else b.classList.add('mine'); });
+  await saveMe(); pWait(i);
+}
+function pWait(){ const fb=document.createElement('div'); fb.className='feedback wait'; fb.textContent=S.myAns[S.st.qi]?.a>=0?'התשובה נשלחה. מחכים לכולם…':'נגמר הזמן. מחכים לכולם…'; if(!app.querySelector('.feedback')) app.appendChild(fb); }
+async function pReveal(){
+  clearInterval(S.tick);
+  const q=S.cfg.questions[S.st.qi], a=S.myAns[S.st.qi]||{a:-1,ok:false,pts:0};
+  const all=(await loadResults()).sort((x,y)=>y.score-x.score); const rank=all.findIndex(r=>r.pid===S.pid)+1;
+  app.innerHTML=`<div class="qhead"><span>שאלה ${S.st.qi+1} מתוך ${S.cfg.questions.length}</span><span>${S.score} נק׳</span></div>
+    <div class="question">${esc(q.q)}</div>
+    <div class="tiles">${q.opts.map((o,i)=>`<button class="tile ${i===q.correct?'right':'dim'} ${i===a.a?'mine':''}" data-i="${i}" disabled><span class="shape">${q.emoji&&q.emoji[i]?q.emoji[i]:shapes[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+    <div class="feedback ${a.ok?'ok':'bad'}">${a.ok?`נכון! <small>+${a.pts} נקודות</small>`:`${a.a<0?'לא ענית בזמן':'לא נכון'} <small>התשובה: ${esc(q.opts[q.correct])}</small>`}</div>
+    <p class="muted" style="text-align:center">מקום ${rank||'?'} מתוך ${all.length}</p>`;
+}
+async function pEnd(){
+  const all=(await loadResults()).sort((x,y)=>y.score-x.score); const rank=all.findIndex(r=>r.pid===S.pid)+1;
+  const right=Object.values(S.myAns).filter(a=>a.ok).length;
+  app.innerHTML=`<div style="padding:30px 0;text-align:center"><div class="tag">המשחק נגמר</div><div class="score" style="margin:16px 0">${S.score}</div>
+    <p class="muted">${right} מתוך ${S.cfg.questions.length} נכונות · מקום ${rank||'?'} מתוך ${all.length}</p></div>
+    <div class="card"><h2>טבלת מובילים</h2><ol class="lb">${all.slice(0,10).map((r,k)=>`<li><span class="rank">${k+1}</span><span class="name">${esc(r.name)}${r.pid===S.pid?' (את/ה)':''}</span><b>${r.score}</b></li>`).join('')}</ol></div>`;
+}
+
+/* ===================== host ===================== */
+function hostLogin(){
+  clearInterval(S.poll);
+  app.innerHTML=`<h1>מנחה</h1><div class="card"><label class="muted" style="display:block;margin-bottom:8px">קוד מנחה (4 ספרות)</label>
+    <input id="pinIn" inputmode="numeric" placeholder="••••"><div id="pinErr"></div><button class="btn full" style="margin-top:12px" id="pinBtn">כניסה</button></div>
+    <p class="muted" style="font-size:14px" id="hint">${S.cfg.saved?'הקוד נקבע בעריכת השאלות.':`קוד ראשוני: <b>${S.cfg.pin}</b> (מוצג רק עד שתשמרי שאלות)`}</p>
+    <button class="btn ghost small" id="back">חזרה</button>`;
+  const go=()=>{ if(document.getElementById('pinIn').value===S.cfg.pin) hostHome(); else document.getElementById('pinErr').innerHTML='<div class="err">קוד שגוי</div>'; };
+  document.getElementById('pinBtn').onclick=go; document.getElementById('pinIn').onkeydown=e=>{ if(e.key==='Enter') go(); };
+  document.getElementById('back').onclick=landing;
+}
+async function setState(st){ S.st=st; await sset(KEY_ST,st); S.lastPhaseKey=''; hostRender(); }
+async function hostHome(){ await loadState(); clearInterval(S.poll); S.lastPhaseKey=''; hostRender(); S.poll=setInterval(hostRefresh,2000); }
+async function hostRefresh(){ S.hostResults=await loadResults(); hostRenderData(); }
+function hostRender(){
+  clearInterval(S.tick);
+  const ph=S.st.phase, qn=S.cfg.questions.length;
+  const bar=`<div class="row" style="margin-bottom:12px"><span class="tag">מסך מנחה · ${esc(S.cfg.title)}</span><span class="spacer"></span><button class="btn ghost small" id="editBtn">שאלות</button><button class="btn ghost small" id="resetBtn">איפוס</button><button class="btn ghost small" id="exitBtn">יציאה</button></div>`;
+  let body='';
+  if(ph==='lobby') body=`
+    <div class="card" style="text-align:center"><h1 style="font-size:36px">${esc(S.cfg.title)}</h1><p class="muted" style="margin-top:0">סרקו את הקוד עם הטלפון והזינו שם</p>
+      <div class="row" style="justify-content:center"><input id="urlIn" placeholder="הדביקי כאן את הקישור הציבורי של הארטיפקט" value="${esc(S.cfg.url||'')}" style="max-width:420px"><button class="btn small" id="urlBtn">עדכון QR</button></div>
+      <div id="qr"></div></div>
+    <div class="card"><h2><span id="nPlayers">0</span> משתתפים</h2><div class="names" id="names"><span class="muted" style="background:none">עוד אף אחד לא נכנס</span></div></div>
+    <button class="btn big full" id="startBtn">התחלה 🎉</button>`;
+  if(ph==='question'){ const q=S.cfg.questions[S.st.qi]; body=`
+    <div class="qhead"><span>שאלה ${S.st.qi+1} מתוך ${qn}</span><span style="font-size:22px;font-weight:900;color:var(--b)" id="clock"></span></div>
+    <div class="timer"><i id="tbar"></i></div><div class="question" style="font-size:32px">${esc(q.q)}</div>
+    <div class="tiles">${q.opts.map((o,i)=>`<div class="tile" data-i="${i}" style="cursor:default"><span class="shape">${q.emoji&&q.emoji[i]?q.emoji[i]:shapes[i]}</span><span>${esc(o)}</span></div>`).join('')}</div>
+    <div class="row" style="margin-top:16px"><span class="muted"><b id="nAns" style="color:var(--ink)">0</b> מתוך <span id="nPlayers">0</span> ענו</span><span class="spacer"></span><button class="btn" id="revealBtn">הצגת תשובה</button></div>`; }
+  if(ph==='reveal'){ const q=S.cfg.questions[S.st.qi], last=S.st.qi>=qn-1; body=`
+    <div class="qhead"><span>שאלה ${S.st.qi+1} מתוך ${qn}</span></div><div class="question">${esc(q.q)}</div>
+    <div class="card"><div class="bars" id="dist"></div></div>
+    <div class="card"><h2>טבלת מובילים</h2><ol class="lb" id="lb"></ol></div>
+    <button class="btn big full" id="nextBtn">${last?'לתוצאות הסופיות 🏆':'שאלה הבאה ←'}</button>`; }
+  if(ph==='end') body=`
+    <div style="text-align:center;padding-top:10px"><div class="tag">המשחק נגמר</div><h1 style="font-size:36px">המנצחים</h1></div>
+    <div class="podium" id="podium"></div>
+    <div class="card"><h2>כל המשתתפים</h2><ol class="lb" id="lb"></ol></div>
+    <div class="card"><h2>לפי שאלה</h2><div id="qstats"></div></div>
+    <button class="btn ghost full" id="againBtn">משחק חדש (איפוס תוצאות)</button>`;
+  app.innerHTML=bar+body;
+  document.getElementById('editBtn').onclick=editor; document.getElementById('exitBtn').onclick=()=>{ clearInterval(S.poll); landing(); };
+  document.getElementById('resetBtn').onclick=resetAll;
+  if(ph==='lobby'){ const renderQR=()=>{ const u=document.getElementById('urlIn').value.trim()||'https://roi-quiz.tiiny.site'; const box=document.getElementById('qr'); box.innerHTML=''; try{ new QRCode(box,{text:u,width:220,height:220}); }catch(e){ box.textContent='QR לא זמין'; } }; renderQR();
+    document.getElementById('urlBtn').onclick=async()=>{ S.cfg.url=document.getElementById('urlIn').value.trim(); await sset(KEY_CFG,S.cfg); renderQR(); };
+    document.getElementById('startBtn').onclick=()=>{ if(!S.hostResults.length&&!confirm('עוד אין משתתפים. להתחיל בכל זאת?')) return; setState({phase:'question',qi:0,startedAt:Date.now()}); }; }
+  if(ph==='question'){ runTimer(()=>{}); document.getElementById('revealBtn').onclick=()=>setState({phase:'reveal',qi:S.st.qi,startedAt:S.st.startedAt}); }
+  if(ph==='reveal') document.getElementById('nextBtn').onclick=()=>{ const n=S.st.qi+1; setState(n>=qn?{phase:'end',qi:S.st.qi,startedAt:0}:{phase:'question',qi:n,startedAt:Date.now()}); };
+  if(ph==='end') document.getElementById('againBtn').onclick=resetAll;
+  hostRefresh();
+}
+function hostRenderData(){
+  const all=[...S.hostResults].sort((x,y)=>y.score-x.score), ph=S.st.phase, qi=S.st.qi;
+  const el=id=>document.getElementById(id);
+  if(el('nPlayers')) el('nPlayers').textContent=all.length;
+  if(ph==='lobby'&&el('names')&&all.length) el('names').innerHTML=all.map(r=>`<span>${esc(r.name)}</span>`).join('');
+  if(ph==='question'&&el('nAns')){ const n=all.filter(r=>r.answers&&r.answers[qi]).length; el('nAns').textContent=n; }
+  const dist=(qi)=>{ const q=S.cfg.questions[qi]; const ans=all.map(r=>r.answers&&r.answers[qi]).filter(Boolean); const n=ans.length; const c=q.opts.map(()=>0); ans.forEach(a=>{ if(a.a>=0) c[a.a]++; });
+    return {n,pct:n?Math.round(100*ans.filter(a=>a.ok).length/n):null,html:q.opts.map((o,i)=>`<div class="bar"><span class="lbl">${shapes[i]}</span><div class="trk"><i style="width:${n?100*c[i]/n:0}%;background:${cols[i]}"></i></div><span class="n">${c[i]}</span><span style="width:16px">${i===q.correct?'✓':''}</span></div>`).join('')}; };
+  if(ph==='reveal'&&el('dist')){ const d=dist(qi); el('dist').innerHTML=`<div class="muted" style="margin-bottom:6px">${d.n} ענו · <b style="color:var(--c)">${d.pct===null?'—':d.pct+'% נכון'}</b></div>`+d.html; }
+  if(el('lb')) el('lb').innerHTML=all.length?all.slice(0,ph==='end'?100:8).map((r,k)=>`<li><span class="rank">${k+1}</span><span class="name">${esc(r.name)}</span><b>${r.score}</b></li>`).join(''):'<li class="muted">אין תוצאות</li>';
+  if(ph==='end'&&el('podium')){ const p=[all[1],all[0],all[2]]; el('podium').innerHTML=p.map((r,k)=>r?`<div class="p${[2,1,3][k]}"><b>${esc(r.name)}</b><small>${r.score}</small></div>`:'').join(''); }
+  if(ph==='end'&&el('qstats')) el('qstats').innerHTML=S.cfg.questions.map((q,i)=>{ const d=dist(i); return `<div style="padding:10px 0;border-top:1px solid #252C44"><div style="font-weight:500">${i+1}. ${esc(q.q)}</div><div class="muted" style="font-size:13px">${d.n} ענו · <b style="color:var(--c)">${d.pct===null?'—':d.pct+'% נכון'}</b></div><div class="bars">${d.html}</div></div>`; }).join('');
+}
+async function resetAll(){ if(!confirm('למחוק את כל התוצאות ולחזור למסך ההמתנה?')) return; await fetch(`${DB}/results.json`,{method:'DELETE'}); S.hostResults=[]; setState({phase:'lobby',qi:0,startedAt:0}); }
+
+/* ===================== editor ===================== */
+function editor(){
+  clearInterval(S.poll); clearInterval(S.tick);
+  const qs=JSON.parse(JSON.stringify(S.cfg.questions));
+  const draw=()=>{
+    app.innerHTML=`<h1>עריכת שאלות</h1>
+      <div class="card"><label class="muted">שם החידון</label><input id="titleIn" value="${esc(S.cfg.title)}" style="margin:6px 0 12px">
+        <div class="row"><div style="flex:1"><label class="muted">שניות לשאלה</label><input id="secsIn" type="number" min="5" max="120" value="${S.cfg.secs}" style="margin-top:6px"></div>
+        <div style="flex:1"><label class="muted">קוד מנחה</label><input id="pinEd" inputmode="numeric" maxlength="4" value="${esc(S.cfg.pin)}" style="margin-top:6px"></div></div></div>
+      <div id="qlist">${qs.map((q,qi)=>`<div class="qedit"><div class="row"><b>שאלה ${qi+1}</b><span class="spacer"></span><button class="btn ghost small" data-del="${qi}">מחיקה</button></div>
+        <input class="qtext" value="${esc(q.q)}" placeholder="נוסח השאלה" style="margin-top:8px">
+        ${q.opts.map((o,i)=>`<div class="opt"><input type="radio" name="c${qi}" value="${i}" ${q.correct===i?'checked':''} title="התשובה הנכונה"><span style="width:20px;text-align:center">${shapes[i]}</span><input type="text" class="otext" value="${esc(o)}" placeholder="תשובה ${i+1}"></div>`).join('')}</div>`).join('')}</div>
+      <button class="btn ghost full" id="addQ">+ שאלה חדשה</button>
+      <p class="muted" style="font-size:14px">סמני בעיגול את התשובה הנכונה. שמירה מאפסת את המשחק.</p>
+      <div class="row"><button class="btn" id="saveQ">שמירה</button><button class="btn ghost" id="cancelQ">ביטול</button></div>`;
+    const collect=()=>{ app.querySelectorAll('.qedit').forEach((el,qi)=>{ qs[qi].q=el.querySelector('.qtext').value; qs[qi].opts=[...el.querySelectorAll('.otext')].map(x=>x.value); const c=el.querySelector('input[type=radio]:checked'); qs[qi].correct=c?+c.value:0; if(S.cfg.questions[qi]&&S.cfg.questions[qi].q===qs[qi].q) qs[qi].emoji=S.cfg.questions[qi].emoji; }); };
+    app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ collect(); qs.splice(+b.dataset.del,1); draw(); });
+    document.getElementById('addQ').onclick=()=>{ collect(); qs.push({q:'',opts:['','','',''],correct:0}); draw(); window.scrollTo(0,document.body.scrollHeight); };
+    document.getElementById('cancelQ').onclick=hostHome;
+    document.getElementById('saveQ').onclick=async()=>{ collect();
+      const clean=qs.filter(q=>q.q.trim()&&q.opts.filter(o=>o.trim()).length>=2); if(!clean.length) return alert('צריך לפחות שאלה אחת מלאה (שאלה + 4 תשובות).');
+      S.cfg.title=document.getElementById('titleIn').value.trim()||'חידון'; S.cfg.secs=Math.max(5,Math.min(120,+document.getElementById('secsIn').value||20));
+      const pin=document.getElementById('pinEd').value.trim(); if(/^\d{4}$/.test(pin)) S.cfg.pin=pin;
+      S.cfg.questions=clean; S.cfg.updatedAt=Date.now(); S.cfg.saved=true;
+      if(!await sset(KEY_CFG,S.cfg)) return alert('השמירה נכשלה. נסי שוב.');
+      await fetch(`${DB}/results.json`,{method:'DELETE'}); S.hostResults=[]; await sset(KEY_ST,{phase:'lobby',qi:0,startedAt:0}); hostHome(); };
+  };
+  draw();
+}
+
+(async()=>{ await loadCfg(); landing(); })();
+</script>
+</body>
+</html>
